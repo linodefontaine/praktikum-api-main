@@ -6,18 +6,27 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            // Menambahkan kolom image, boleh kosong (nullable)
-            $table->string('image')->nullable()->after('idol_group');
+            if (!Schema::hasColumn('products', 'image')) {
+                $table->string('image')->nullable();
+            }
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->dropColumn('image');
+            if (Schema::hasColumn('products', 'image')) {
+                $table->dropColumn('image');
+            }
         });
     }
 };
