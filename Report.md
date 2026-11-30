@@ -71,7 +71,15 @@ Menguji komponen dan logika model `Product` secara terisolasi tanpa ketergantung
 1. **Validasi Struktur Fillable Model:** Memastikan properti `$fillable` pada `App\Models\Product` memuat seluruh kolom yang diizinkan (`name`, `price`, `stock`, `category_id`, `idol_id`, `image`).
 2. **Validasi Kalkulasi Nilai Aset Stok:** Memastikan perhitungan nilai total aset produk (`price * stock`) menghasilkan nilai numerik yang akurat.
 
-## 6. Pemetaan Bukti Implementasi Syarat UAS
+### B. Integration Testing (`tests/Feature/ProductApiTest.php`)
+Menguji integrasi menyeluruh antara routing, middleware autentikasi, middleware otorisasi, controller, validasi, dan operasi database menggunakan trait `RefreshDatabase`:
+1. **Registrasi Pengguna:** Menguji `POST /api/register` mengembalikan status `201 Created` dan struktur JSON berisi `access_token`.
+2. **Login Pengguna:** Menguji `POST /api/login` mengembalikan status `200 OK` beserta `access_token`.
+3. **Proteksi Authentikasi:** Menguji akses `GET /api/products` tanpa token ditolak dengan status `401 Unauthenticated`.
+4. **Proteksi Otorisasi:** Menguji akses `POST /api/products` menggunakan token yang hanya memiliki ability `products:read` ditolak dengan status `403 Forbidden`.
+5. **Siklus CRUD Lengkap:** Menguji skenario berurutan pembuatan produk (`POST` -> `201`), pembacaan daftar & detail produk (`GET` -> `200`), pembaruan harga/nama produk (`PUT` -> `200`), hingga penghapusan produk (`DELETE` -> `200`) serta verifikasi hilangnya data pada database.
+
+## 6. Pemetaan Bukti Implementasi Syarat UAS & Fitur Tambahan (Client UI)
 
 | Komponen Wajib | Lokasi File Bukti di Repositori | Keterangan Implementasi |
 | :--- | :--- | :--- |
@@ -80,14 +88,6 @@ Menguji komponen dan logika model `Product` secara terisolasi tanpa ketergantung
 | **CRUD Merchandise** | `app/Http/Controllers/ProductController.php`, `app/Models/Product.php`, `database/migrations/` | Endpoint lengkap `GET`, `POST`, `PUT`, `DELETE` pada `/api/products` beserta relasi `categories` dan `idols`. |
 | **Integration Testing** | `tests/Feature/ProductApiTest.php` | Pengujian HTTP end-to-end mencakup Register (`201`), Login (`200`), Unauthenticated (`401`), Forbidden (`403`), dan siklus CRUD. |
 | **Unit Testing** | `tests/Unit/ProductUnitTest.php` | Pengujian terisolasi pada model `Product` untuk validasi properti `$fillable` dan kalkulasi nilai aset stok. |
-
-### B. Integration Testing (`tests/Feature/ProductApiTest.php`)
-Menguji integrasi menyeluruh antara routing, middleware autentikasi, middleware otorisasi, controller, validasi, dan operasi database menggunakan trait `RefreshDatabase`:
-1. **Registrasi Pengguna:** Menguji `POST /api/register` mengembalikan status `201 Created` dan struktur JSON berisi `access_token`.
-2. **Login Pengguna:** Menguji `POST /api/login` mengembalikan status `200 OK` beserta `access_token`.
-3. **Proteksi Authentikasi:** Menguji akses `GET /api/products` tanpa token ditolak dengan status `401 Unauthenticated`.
-4. **Proteksi Otorisasi:** Menguji akses `POST /api/products` menggunakan token yang hanya memiliki ability `products:read` ditolak dengan status `403 Forbidden`.
-5. **Siklus CRUD Lengkap:** Menguji skenario berurutan pembuatan produk (`POST` -> `201`), pembacaan daftar & detail produk (`GET` -> `200`), pembaruan harga/nama produk (`PUT` -> `200`), hingga penghapusan produk (`DELETE` -> `200`) serta verifikasi hilangnya data pada database.
 
 ### Hasil Eksekusi `php artisan test`
     PASS  Tests\Unit\ProductUnitTest
